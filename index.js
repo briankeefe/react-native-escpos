@@ -64,10 +64,14 @@ Network.prototype.open = function (callback, params = {}) {
 /**
  * write data to printer
  * @param {[type]} data -- byte data
+ * @param {Function} callback -- invoked once the bytes are fully written out
  * @return
  */
 Network.prototype.write = function (data, callback) {
-  this.device.write(data, callback);
+  // react-native-tcp-socket's signature is write(data, encoding, callback).
+  // Passing the callback as the second argument puts it in the encoding slot,
+  // where it is silently ignored, so write-completion was never observable.
+  this.device.write(data, undefined, callback);
   return this;
 };
 
